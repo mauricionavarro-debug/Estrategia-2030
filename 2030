@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recurso Confiable — Roadmap Estratégico 2030</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #021e3a; --bg2: #0d2d52; --bg3: #1A4E7F;
+    --border: rgba(255,255,255,0.12); --border2: rgba(255,255,255,0.22);
+    --text: #f0f6ff; --text2: #B2C4D4; --text3: #7F9CB7;
+    --accent: #F8751A; --accent2: #F98433;
+    --green: #3A8F48; --amber: #FFD657; --red: #CC3940; --purple: #4CA9FF;
+    --font: 'Segoe UI', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; }
+  .header { padding: 24px 40px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #011428; }
+  .logo { font-size: 11px; font-weight: 700; letter-spacing: 3px; color: var(--accent); text-transform: uppercase; }
+  .header-title { font-size: 20px; font-weight: 300; color: var(--text); }
+  .header-title span { color: var(--accent2); font-weight: 600; }
+  .header-date { font-size: 11px; color: var(--text3); }
+  .main { display: grid; grid-template-columns: 1fr 2fr; height: calc(100vh - 67px); overflow: hidden; }
+  .sidebar { border-right: 2px solid rgba(248,117,26,0.3); padding: 24px; overflow-y: auto; height: 100%; background: #011428; }
+  .content { padding: 24px; overflow-y: auto; height: 100%; min-width: 0; }
+  .section { margin-bottom: 24px; }
+  .section-title { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid rgba(248,117,26,0.3); }
+
+  /* MATRIX CELLS */
+  .matrix-cell { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 0 10px; cursor: pointer; text-align: center; transition: all .2s; position: relative; height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; overflow: visible; }
+  .matrix-cell:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .matrix-cell.active { border-color: var(--accent); background: rgba(248,117,26,0.15); }
+  .matrix-cell.optimal { border-color: var(--green); }
+  .matrix-cell.active.optimal { background: rgba(58,143,72,0.15); }
+  .matrix-cell.blocked { opacity: 0.55; cursor: not-allowed; }
+  .matrix-cell.blocked:hover { border-color: var(--red); opacity: 0.8; transform: none; }
+  /* Tooltip UP for fábrica row */
+  .matrix-cell .tt-up { visibility: hidden; opacity: 0; position: absolute; z-index: 9999; background: #011428; border: 1px solid var(--red); border-radius: 8px; padding: 10px 12px; font-size: 11px; line-height: 1.6; color: var(--text2); width: 260px; bottom: calc(100% + 10px); top: auto; left: 50%; transform: translateX(-50%); transition: opacity .2s; pointer-events: none; }
+  .matrix-cell:hover .tt-up { visibility: visible; opacity: 1; }
+  .tt-title { font-weight: 700; color: var(--accent2); margin-bottom: 5px; font-size: 11px; }
+  .cell-label { font-size: 12px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .cell-badge { font-size: 9px; padding: 3px 8px; border-radius: 20px; display: inline-block; white-space: nowrap; }
+  .badge-green { background: rgba(58,143,72,0.25); color: #6A945D; }
+  .badge-amber { background: rgba(255,214,87,0.2); color: #FFD657; }
+  .badge-red { background: rgba(204,57,64,0.25); color: #D56368; }
+  .badge-blue { background: rgba(76,169,255,0.2); color: #4CA9FF; }
+  .badge-gray { background: rgba(127,156,183,0.2); color: var(--text3); }
+  .matrix-legend { margin-top: 10px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .leg-item { display: flex; align-items: center; gap: 4px; font-size: 9px; color: var(--text3); }
+  .leg-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+  /* CONTROLS */
+  .control-group { margin-bottom: 16px; }
+  .control-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .ctrl-name { font-size: 12px; color: var(--text); }
+  .ctrl-value { font-size: 12px; font-weight: 700; color: var(--accent2); }
+  input[type=range] { width: 100%; -webkit-appearance: none; height: 4px; border-radius: 2px; background: var(--bg3); outline: none; cursor: pointer; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); cursor: pointer; }
+  .toggle-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .toggle-label { font-size: 12px; color: var(--text); }
+  .toggle { position: relative; width: 36px; height: 20px; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider { position: absolute; inset: 0; background: var(--bg3); border: 1px solid var(--border2); border-radius: 20px; cursor: pointer; transition: .2s; }
+  .toggle-slider:before { content: ''; position: absolute; width: 14px; height: 14px; left: 2px; top: 2px; background: var(--text3); border-radius: 50%; transition: .2s; }
+  .toggle input:checked + .toggle-slider { background: rgba(248,117,26,0.3); border-color: var(--accent); }
+  .toggle input:checked + .toggle-slider:before { transform: translateX(16px); background: var(--accent2); }
+  .seg-control { display: flex; background: var(--bg2); border-radius: 8px; padding: 3px; gap: 2px; }
+  .seg-btn { flex: 1; padding: 6px 4px; border: none; border-radius: 6px; background: transparent; color: var(--text2); font-size: 10px; cursor: pointer; transition: all .2s; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .seg-btn.active { background: var(--accent); color: white; }
+
+  /* TOOLTIPS */
+  .has-tooltip { position: relative; cursor: help; }
+  .has-tooltip .tt { visibility: hidden; opacity: 0; position: absolute; z-index: 100; background: #011428; border: 1px solid var(--accent); border-radius: 8px; padding: 10px 12px; font-size: 11px; line-height: 1.6; color: var(--text2); width: 230px; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); transition: opacity .2s; pointer-events: none; }
+  .has-tooltip:hover .tt { visibility: visible; opacity: 1; }
+  .info-icon { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 50%; background: rgba(248,117,26,0.2); color: var(--accent2); font-size: 9px; font-weight: 700; margin-left: 4px; vertical-align: middle; }
+
+  /* CARDS */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .kpi-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; position: relative; }
+  .kpi-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .kpi-value { font-size: 22px; font-weight: 700; color: var(--text); }
+  .kpi-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+  /* TIMELINE */
+  .timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-bottom: 20px; position: relative; }
+  .timeline::before { content: ''; position: absolute; top: 28px; left: 12.5%; right: 12.5%; height: 2px; background: linear-gradient(90deg, var(--accent), var(--purple)); z-index: 0; }
+  .stage { text-align: center; position: relative; z-index: 1; }
+  .stage-dot { width: 20px; height: 20px; border-radius: 50%; margin: 18px auto 8px; border: 2px solid; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; }
+  .stage-dot.current { background: var(--accent); border-color: var(--accent); color: white; box-shadow: 0 0 12px rgba(248,117,26,0.5); }
+  .stage-dot.future { background: var(--bg2); border-color: var(--border2); color: var(--text3); }
+  .stage-dot.target { background: var(--purple); border-color: var(--purple); color: white; box-shadow: 0 0 12px rgba(76,169,255,0.5); }
+  .stage-year { font-size: 10px; color: var(--text3); font-weight: 600; letter-spacing: 1px; }
+  .stage-name { font-size: 11px; color: var(--text); font-weight: 600; margin: 4px 0 2px; }
+  .stage-class { font-size: 10px; color: var(--text3); margin-bottom: 2px; }
+  .stage-gartner { font-size: 9px; font-weight: 600; padding: 2px 6px; border-radius: 10px; display: inline-block; margin-top: 3px; }
+  .stage-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin: 8px 4px 0; text-align: left; }
+  .stage-card-row { display: flex; justify-content: space-between; font-size: 10px; padding: 2px 0; border-bottom: 1px solid var(--border); }
+  .stage-card-row:last-child { border-bottom: none; }
+  .stage-card-key { color: var(--text3); }
+  .stage-card-val { color: var(--text); font-weight: 600; }
+
+  /* CHARTS */
+  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .chart-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; position: relative; }
+  .chart-title { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .chart-sub { font-size: 10px; color: var(--text3); margin-bottom: 14px; }
+  .chart-wrap { position: relative; }
+  .gq-wrap { position: relative; width: 100%; aspect-ratio: 1; max-width: 280px; margin: 0 auto; }
+  .path-banner { background: linear-gradient(90deg, rgba(248,117,26,0.12), rgba(76,169,255,0.1)); border: 1px solid rgba(248,117,26,0.4); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+  .path-text { font-size: 12px; color: var(--text); }
+  .path-text strong { color: var(--accent2); }
+  .path-badge { font-size: 10px; font-weight: 600; padding: 4px 10px; border-radius: 20px; }
+  .bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .mig-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .mig-table th { text-align: left; padding: 6px 8px; font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); border-bottom: 1px solid var(--border); font-weight: 600; }
+  .mig-table td { padding: 7px 8px; border-bottom: 1px solid var(--border); color: var(--text); }
+  .mig-table tr:last-child td { border-bottom: none; }
+  .bar-cell { display: flex; align-items: center; gap: 6px; }
+  .mini-bar { height: 4px; border-radius: 2px; background: var(--accent); }
+  .pricing-tiers { display: flex; flex-direction: column; gap: 6px; }
+  .tier-row { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; }
+  .tier-name { font-size: 12px; font-weight: 600; color: var(--text); }
+  .tier-price { font-size: 14px; font-weight: 700; color: var(--accent2); }
+  .tier-desc { font-size: 10px; color: var(--text3); margin-top: 2px; }
+  .warn-box { background: rgba(255,214,87,0.08); border: 1px solid rgba(255,214,87,0.3); border-radius: 8px; padding: 10px 12px; font-size: 11px; color: var(--amber); margin-top: 10px; line-height: 1.5; }
+  .bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(248,117,26,0.4); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Recurso Confiable</div>
+  <div class="header-title">Roadmap Estratégico <span>2025 → 2030</span></div>
+  <div class="header-date">Simulador CEO · Abril 2025</div>
+</div>
+
+<div class="main">
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <div class="sidebar">
+
+    <div class="section">
+      <div class="section-title has-tooltip">
+        Matriz Estratégica <span class="info-icon">i</span>
+        <div class="tt">
+          <div class="tt-title">Cómo leer la matriz</div>
+          Filas = modelo de negocio. Columnas = clase de plataforma. Verde = óptimo con tus datos. Rojo = antipatrón documentado. Selecciona una celda para proyectar ese camino.
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:72px 1fr 1fr 1fr;gap:7px;margin-bottom:5px;">
+        <div></div>
+        <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);text-align:center;">RTTVP</div>
+        <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);text-align:center;">RTTVP+</div>
+        <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);text-align:center;">Suite Log.</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:72px 1fr 1fr 1fr;gap:7px;">
+
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-weight:700;display:flex;align-items:center;">SaaS</div>
+        <div class="matrix-cell" data-clase="0" data-modelo="0" onclick="selectCell(this)"><div class="cell-label">RTTVP Puro</div><div class="cell-badge badge-amber">Etapa 1</div></div>
+        <div class="matrix-cell optimal" data-clase="1" data-modelo="0" onclick="selectCell(this)"><div class="cell-label">Extendida</div><div class="cell-badge badge-green">Recomendado</div></div>
+        <div class="matrix-cell" data-clase="2" data-modelo="0" onclick="selectCell(this)"><div class="cell-label">Suite Logística</div><div class="cell-badge badge-blue">2030</div></div>
+
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-weight:700;display:flex;align-items:center;">SaaS Flex</div>
+        <div class="matrix-cell active optimal" data-clase="0" data-modelo="1" onclick="selectCell(this)"><div class="cell-label">RTTVP Flex</div><div class="cell-badge badge-green">★ Camino B</div></div>
+        <div class="matrix-cell optimal" data-clase="1" data-modelo="1" onclick="selectCell(this)"><div class="cell-label">Extendida Flex</div><div class="cell-badge badge-green">2027 ideal</div></div>
+        <div class="matrix-cell optimal" data-clase="2" data-modelo="1" onclick="selectCell(this)"><div class="cell-label">Suite + Flex</div><div class="cell-badge badge-green">Meta 2030</div></div>
+
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-weight:700;display:flex;align-items:center;">Fábrica</div>
+        <div class="matrix-cell blocked" data-clase="0" data-modelo="2" onclick="selectCell(this)">
+          <div class="cell-label">Hoy (antipatrón)</div><div class="cell-badge badge-red">⚠ Custom Shop Trap</div>
+          <div class="tt-up"><div class="tt-title">⚠ Antipatrón: Custom Shop Trap</div>Nombre formal: "Custom Shop Trap". Es donde estás hoy — cada cliente requiere un proyecto de 2-4 meses. El esfuerzo nunca baja con la escala, siempre sube. Otras empresas que cayeron aquí: Accenture SG, Neoris, Softtek en sus inicios. No hay camino a Gartner desde este cuadrante sin cambiar el modelo.</div>
+        </div>
+        <div class="matrix-cell blocked" data-clase="1" data-modelo="2" onclick="selectCell(this)">
+          <div class="cell-label">Extendida Fábrica</div><div class="cell-badge badge-red">⚠ Feature Factory</div>
+          <div class="tt-up"><div class="tt-title">⚠ Antipatrón: Feature Factory</div>Nombre formal: "Feature Factory". Agregas TMS, YMS y más módulos sin arquitectura multi-tenant. Cada feature nueva rompe algo en otro cliente. El equipo de ingeniería queda atrapado en mantenimiento y nunca puede innovar. El costo por cliente sube 3× más rápido que el ingreso.</div>
+        </div>
+        <div class="matrix-cell blocked" data-clase="2" data-modelo="2" onclick="selectCell(this)">
+          <div class="cell-label">Suite Fábrica</div><div class="cell-badge badge-red">⚠ Big Ball of Mud</div>
+          <div class="tt-up"><div class="tt-title">⚠ Antipatrón: Big Ball of Mud</div>Nombre formal: "Big Ball of Mud" (Foote & Yoder, 1997) — el antipatrón más documentado en arquitectura de software. Una Suite requiere multi-tenant, APIs estándar y módulos independientes. Una fábrica produce instancias únicas por cliente. Intentar ambas destruye el equipo de ingeniería. Gartner excluye este modelo del Magic Quadrant.</div>
+        </div>
+
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-weight:700;display:flex;align-items:center;">White Lbl</div>
+        <div class="matrix-cell has-tooltip" data-clase="0" data-modelo="3" onclick="selectCell(this)"><div class="cell-label">RTTVP WL</div><div class="cell-badge badge-amber">2026+</div><div class="tt"><div class="tt-title">White Label RTTVP</div>3PLs como Estafeta o RXO ofrecen tu plataforma con su marca. Cada uno aporta 10-20 sub-clientes sin costo de venta directo.</div></div>
+        <div class="matrix-cell has-tooltip" data-clase="1" data-modelo="3" onclick="selectCell(this)"><div class="cell-label">Extendida WL</div><div class="cell-badge badge-amber">2028+</div><div class="tt"><div class="tt-title">White Label Extendida</div>Con TMS y YMS integrados los 3PLs ofrecen suite completa bajo su marca. Requiere ATOM estabilizado primero.</div></div>
+        <div class="matrix-cell optimal has-tooltip" data-clase="2" data-modelo="3" onclick="selectCell(this)"><div class="cell-label">Suite WL</div><div class="cell-badge badge-green">Gartner</div><div class="tt"><div class="tt-title">Suite + White Label — Meta Gartner</div>Suite propia + canal WL con 3PLs multiplica presencia geográfica. Gartner valora el ecosistema de partners como criterio clave de liderazgo.</div></div>
+
+      </div>
+
+      <div class="matrix-legend" style="margin-top:10px;">
+        <div class="leg-item"><div class="leg-dot" style="background:var(--green);"></div>Óptimo</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--accent);"></div>Seleccionado</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--red);opacity:.6"></div>Antipatrón</div>
+      </div>
+    </div>
+
+    <!-- LEVERS -->
+    <div class="section">
+      <div class="section-title">Palancas del modelo</div>
+
+      <div class="control-group has-tooltip">
+        <div class="control-label">
+          <span class="ctrl-name">% Clientes IRON migrados a ATOM <span class="info-icon">i</span></span>
+          <span class="ctrl-value" id="val-migration">70%</span>
+        </div>
+        <input type="range" min="0" max="100" value="70" id="sl-migration" oninput="update()">
+        <div class="tt" style="bottom:auto;top:calc(100% + 8px);">
+          <div class="tt-title">Clientes IRON candidatos a ATOM</div>
+          De 93 proyectos de IRON evaluados, 57 son candidatos a migrar a ATOM (score ≥5/7). Cada 10% migrado libera ~$162K MXN/mes en costo de delivery.
+        </div>
+      </div>
+
+      <div class="control-group has-tooltip">
+        <div class="control-label">
+          <span class="ctrl-name">Incremento de ticket con SaaS <span class="info-icon">i</span></span>
+          <span class="ctrl-value" id="val-ticket">+15%</span>
+        </div>
+        <input type="range" min="0" max="30" value="15" id="sl-ticket" oninput="update()">
+        <div class="tt" style="bottom:auto;top:calc(100% + 8px);">
+          <div class="tt-title">Por qué sube el ticket</div>
+          La estandarización reduce fricción operativa. Benchmarks B2B SaaS logístico en LatAm muestran uplift del 15-25% al migrar a suscripción modular.
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="section-title" style="margin-bottom:8px;">Modelo de pricing</div>
+        <div class="seg-control">
+          <button class="seg-btn" id="btn-viaje" onclick="setPricing('viaje')">Por viaje</button>
+          <button class="seg-btn active" id="btn-modulo" onclick="setPricing('modulo')">Por módulo</button>
+          <button class="seg-btn" id="btn-ambos" onclick="setPricing('ambos')">Híbrido</button>
+        </div>
+        <div id="pricing-note" style="font-size:10px;color:var(--text3);margin-top:6px;line-height:1.5;"></div>
+      </div>
+
+      <div class="control-group">
+        <div class="section-title" style="margin-bottom:8px;">Crecimiento de cartera</div>
+        <div class="seg-control">
+          <button class="seg-btn active" id="btn-org" onclick="setGrowth('organico')">Orgánico</button>
+          <button class="seg-btn" id="btn-ma" onclick="setGrowth('ma')">M&A</button>
+          <button class="seg-btn" id="btn-both" onclick="setGrowth('ambos')">Ambos</button>
+        </div>
+        <div id="growth-note" style="font-size:10px;color:var(--text3);margin-top:6px;line-height:1.5;"></div>
+      </div>
+
+      <div class="section-title" style="margin-bottom:10px;margin-top:16px;">Activadores opcionales</div>
+
+      <div class="toggle-row has-tooltip">
+        <span class="toggle-label">White Label 3PLs <span class="info-icon">i</span></span>
+        <label class="toggle"><input type="checkbox" id="tog-wl" onchange="update()"><span class="toggle-slider"></span></label>
+        <div class="tt" style="right:0;left:auto;transform:none;"><div class="tt-title">White Label con 3PLs</div>5 3PLs activos: Alantra, KN, Transplace, RXO, Estafeta. Si 2-3 adoptan WL, cada uno aporta 10-20 sub-clientes sin costo de ventas. Agrega +40 clientes estimados a 2030.</div>
+      </div>
+      <div class="toggle-row has-tooltip">
+        <span class="toggle-label">Inversión en Gartner AR <span class="info-icon">i</span></span>
+        <label class="toggle"><input type="checkbox" id="tog-gartner" onchange="update()"><span class="toggle-slider"></span></label>
+        <div class="tt" style="right:0;left:auto;transform:none;"><div class="tt-title">Analyst Relations Gartner</div>Costo: ~$150K MXN/mes desde 2026. Tus marcas ancla (Walmart, Nestlé, P&G, Colgate, L'Oreal, Kellogg's, Heineken) son exactamente las referencias que Gartner requiere para considerar un vendor.</div>
+      </div>
+      <div class="toggle-row has-tooltip">
+        <span class="toggle-label">Expansión LatAm 2028 <span class="info-icon">i</span></span>
+        <label class="toggle"><input type="checkbox" id="tog-latam" onchange="update()"><span class="toggle-slider"></span></label>
+        <div class="tt" style="right:0;left:auto;transform:none;"><div class="tt-title">Expansión LatAm</div>Ya tienes clientes en Colombia (KN Colombia, $18.5K/mes). Una operación en Colombia o Brasil en 2028 añadiría +30 clientes en 18 meses. Requisito para Gartner Magic Quadrant.</div>
+      </div>
+    </div>
+
+  </div>
+  <!-- ═══ END SIDEBAR ═══ -->
+
+  <!-- ═══ MAIN CONTENT ═══ -->
+  <div class="content">
+
+    <div class="path-banner" id="path-banner">
+      <div class="path-text" id="path-text">Camino: <strong>RTTVP Flex → Suite Logística 2030</strong></div>
+      <div class="path-badge badge-green" id="path-badge">Camino B — Óptimo</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card has-tooltip">
+        <div class="kpi-label">Ingreso 2025</div><div class="kpi-value">$12.8M</div><div class="kpi-sub">MXN / mes · 91 clientes</div>
+        <div class="tt"><div class="tt-title">Base de cálculo</div>Suma real de tickets del documento IRON: $12,798,694 MXN/mes. 93 proyectos activos con 91 clientes únicos. Fuente: Evaluación ATOM — columna $.</div>
+      </div>
+      <div class="kpi-card has-tooltip">
+        <div class="kpi-label">Ingreso proyectado 2030</div><div class="kpi-value" id="kpi-rev30">$—</div><div class="kpi-sub" id="kpi-rev30-sub">MXN / mes</div>
+        <div class="tt"><div class="tt-title">Cómo se calcula</div>Clientes IRON migrados a ATOM × ticket ajustado + nuevos clientes × ticket promedio + efecto White Label si activado.</div>
+      </div>
+      <div class="kpi-card has-tooltip">
+        <div class="kpi-label">Clientes 2030</div><div class="kpi-value" id="kpi-cli30">—</div><div class="kpi-sub" id="kpi-cli30-sub">activos estimados</div>
+        <div class="tt"><div class="tt-title">Composición de cartera</div>Clientes IRON migrados a ATOM + retención de no-migrables + adquisición orgánica/M&A + sub-clientes White Label. Churn asumido: 8%/año.</div>
+      </div>
+      <div class="kpi-card has-tooltip">
+        <div class="kpi-label">Posición Gartner 2030</div><div class="kpi-value" id="kpi-gartner" style="font-size:16px;">—</div><div class="kpi-sub" id="kpi-gartner-sub">Magic Quadrant TMS</div>
+        <div class="tt"><div class="tt-title">Criterios Gartner MQ</div>Gartner evalúa: (1) Revenue >$15M USD/año, (2) Presencia 3+ países, (3) Referencias Tier-1, (4) Producto multi-tenant, (5) NRR >100%.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Hoja de ruta por etapa</div>
+      <div class="timeline">
+        <div class="stage">
+          <div class="stage-year">2025 · HOY</div><div class="stage-dot current">0</div>
+          <div class="stage-name">Etapa 0</div><div class="stage-class">Fábrica de SFT</div>
+          <div class="stage-gartner badge-gray">Fuera del radar</div>
+          <div class="stage-card">
+            <div class="stage-card-row"><span class="stage-card-key">Clientes</span><span class="stage-card-val">91</span></div>
+            <div class="stage-card-row"><span class="stage-card-key">Revenue</span><span class="stage-card-val">$12.8M MXN</span></div>
+            <div class="stage-card-row"><span class="stage-card-key">EBITDA</span><span class="stage-card-val">~53%</span></div>
+            <div class="stage-card-row"><span class="stage-card-key">Esfuerzo/cliente</span><span class="stage-card-val">Alto</span></div>
+          </div>
+        </div>
+        <div class="stage">
+          <div class="stage-year">2026</div><div class="stage-dot future">1</div>
+          <div class="stage-name" id="s1-name">—</div><div class="stage-class" id="s1-class">—</div>
+          <div class="stage-gartner" id="s1-gartner">—</div>
+          <div class="stage-card">
+            <div class="stage-card-row"><span class="stage-card-key">Clientes</span><span class="stage-card-val" id="s1-cli">—</span></div>
+            <div class="stage-card-row"><span class="stage-card-key">Revenue</span><span class="stage-card-val" id="s1-rev">—</span></div>
+            <div class="stage-card-row"><span class="stage-card-key">EBITDA</span><span class="stage-card-val" id="s1-ebitda">—</span></div>
+            <div class="stage-card-row"><span class="stage-card-key">Esfuerzo/cliente</span><span class="stage-card-val" id="s1-effort">—</span></div>
+          </div>
+        </div>
+        <div class="stage">
+          <div class="stage-year">2028</div><div class="stage-dot future">2</div>
+          <div class="stage-name" id="s2-name">—</div><div class="stage-class" id="s2-class">—</div>
+          <div class="stage-gartner" id="s2-gartner">—</div>
+          <div class="stage-card">
+            <div class="stage-card-row"><span class="stage-card-key">Clientes</span><span class="stage-card-val" id="s2-cli">—</span></div>
+            <div class="stage-card-row"><span class="stage-card-key">Revenue</span><span class="stage-card-val" id="s2-rev">—</span></div>
+            <div class="stage-card-row"><span class="stage-card-key">EBITDA</span><span class="stage-card-val" id="s2-ebitda">—</span></div>
+            <div class="stage-card-row"><span class="stage-card-key">Esfuerzo/cliente</span><span class="stage-card-val" id="s2-effort">—</span></div>
+          </div>
+        </div>
+        <div class="stage">
+          <div class="stage-year">2030 · META</div><div class="stage-dot target">★</div>
+          <div class="stage-name" id="s3-name">—</div><div class="stage-class" id="s3-class">—</div>
+          <div class="stage-gartner" id="s3-gartner">—</div>
+          <div class="stage-card">
+            <div class="stage-card-row"><span class="stage-card-key">Clientes</span><span class="stage-card-val" id="s3-cli">—</span></div>
+            <div class="stage-card-row"><span class="stage-card-key">Revenue</span><span class="stage-card-val" id="s3-rev">—</span></div>
+            <div class="stage-card-row"><span class="stage-card-key">EBITDA</span><span class="stage-card-val" id="s3-ebitda">—</span></div>
+            <div class="stage-card-row"><span class="stage-card-key">Esfuerzo/cliente</span><span class="stage-card-val" id="s3-effort">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title has-tooltip">Proyección de ingresos 2025–2030 <span class="info-icon">i</span>
+          <div class="tt"><div class="tt-title">Metodología</div>Base: $12.8M MXN/mes real. Crecimiento: migración IRON→ATOM + orgánico 20-70 clientes/año + pricing uplift. M&A agrega +50 clientes en 2027. Churn 8%/año.</div>
+        </div>
+        <div class="chart-sub">MXN millones por mes</div>
+        <div class="chart-wrap" style="height:180px;"><canvas id="revChart" role="img" aria-label="Proyección de ingresos"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title has-tooltip">Crecimiento de clientes <span class="info-icon">i</span>
+          <div class="tt"><div class="tt-title">Fuentes de crecimiento</div>Naranja: clientes IRON migrados a ATOM. Verde: nuevos orgánicos. Azul: M&A o White Label si activados.</div>
+        </div>
+        <div class="chart-sub">Cartera total acumulada</div>
+        <div class="chart-wrap" style="height:180px;"><canvas id="cliChart" role="img" aria-label="Crecimiento de cartera"></canvas></div>
+      </div>
+    </div>
+
+    <div class="bottom-grid">
+      <div>
+        <div class="chart-card" style="margin-bottom:16px;">
+          <div class="chart-title">Posición estimada Gartner MQ</div>
+          <div class="chart-sub" id="gartner-note">RC Hoy → Meta 2030</div>
+          <div class="gq-wrap"><canvas id="gartnerChart" role="img" aria-label="Cuadrante Gartner"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Modelo de pricing activo</div>
+          <div class="chart-sub" id="pricing-title">—</div>
+          <div class="pricing-tiers" id="pricing-tiers"></div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title has-tooltip">Clientes IRON prioritarios para migrar a ATOM <span class="info-icon">i</span>
+          <div class="tt"><div class="tt-title">Criterio de prioridad IRON → ATOM</div>Ordenados por: (1) Score más alto en evaluación ATOM, (2) mayor ingreso mensual. Solo clientes con RTTVP+ y score ≥5.</div>
+        </div>
+        <div class="chart-sub">Top clientes de IRON por score de migración × ingreso mensual</div>
+        <div id="warn-migration" class="warn-box" style="display:none;margin-bottom:10px;">Con menos del 30% de migración, el ahorro operativo no cubre el costo de desarrollo de ATOM. Se recomienda mínimo 50%.</div>
+        <table class="mig-table">
+          <thead><tr><th>Cliente</th><th>Score ATOM</th><th>Ingreso/mes</th><th>Prioridad</th></tr></thead>
+          <tbody>
+            <tr><td>P&G</td><td><span class="cell-badge badge-green">7/7</span></td><td>$813,540</td><td><div class="bar-cell"><div class="mini-bar" style="width:100%;"></div>Alta</div></td></tr>
+            <tr><td>L'Oreal</td><td><span class="cell-badge badge-green">7/7</span></td><td>$373,000</td><td><div class="bar-cell"><div class="mini-bar" style="width:100%;"></div>Alta</div></td></tr>
+            <tr><td>Henkel Adhesivos</td><td><span class="cell-badge badge-green">7/7</span></td><td>$406,995</td><td><div class="bar-cell"><div class="mini-bar" style="width:100%;"></div>Alta</div></td></tr>
+            <tr><td>Kellogg's</td><td><span class="cell-badge badge-green">7/7</span></td><td>$197,718</td><td><div class="bar-cell"><div class="mini-bar" style="width:95%;"></div>Alta</div></td></tr>
+            <tr><td>Heineken</td><td><span class="cell-badge badge-green">7/7</span></td><td>$149,000</td><td><div class="bar-cell"><div class="mini-bar" style="width:90%;"></div>Alta</div></td></tr>
+            <tr><td>Clorox</td><td><span class="cell-badge badge-green">7/7</span></td><td>$149,760</td><td><div class="bar-cell"><div class="mini-bar" style="width:90%;"></div>Alta</div></td></tr>
+            <tr><td>Colgate</td><td><span class="cell-badge badge-green">6/7</span></td><td>$1,231,604</td><td><div class="bar-cell"><div class="mini-bar" style="width:85%;"></div>Alta</div></td></tr>
+            <tr><td>Niagara Coord.</td><td><span class="cell-badge badge-green">5/7</span></td><td>$322,700</td><td><div class="bar-cell"><div class="mini-bar" style="width:70%;"></div>Media</div></td></tr>
+            <tr><td>MELI México</td><td><span class="cell-badge badge-green">6/7</span></td><td>$114,950</td><td><div class="bar-cell"><div class="mini-bar" style="width:70%;"></div>Media</div></td></tr>
+            <tr><td>Unilever</td><td><span class="cell-badge badge-amber">5/7</span></td><td>$122,500</td><td><div class="bar-cell"><div class="mini-bar" style="width:65%;"></div>Media</div></td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;font-size:11px;">
+            <span style="color:var(--text3);">Revenue de IRON migrable a ATOM (57 proyectos)</span>
+            <span style="color:var(--green);font-weight:600;">$7,090,612 MXN/mes</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:4px;">
+            <span style="color:var(--text3);">Ahorro operativo al migrar (esfuerzo 30%→10%)</span>
+            <span style="color:var(--accent2);font-weight:600;" id="saving-text">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <!-- ═══ END MAIN CONTENT ═══ -->
+
+</div>
+
+<script>
+let state={clase:0,modelo:1,migration:70,ticketUplift:15,pricing:'modulo',growth:'organico',wl:false,gartner:false,latam:false};
+const CLASES=['RTTVP','RTTVP Extendida','Suite Logística'];
+const MODELOS=['SaaS','SaaS Flexible','Fábrica de SFT','White Label'];
+const BASE_REV=12.8,BASE_CLI=91,ATOM_MIGRABLES=57;
+
+function getGartnerPos(){
+  let x=0.2,y=0.2;
+  if(state.clase>=1)x+=0.25;if(state.clase>=2)x+=0.25;
+  if(state.modelo===1){x+=0.1;y+=0.15;}if(state.modelo===3)x+=0.15;
+  if(state.migration>=70)y+=0.15;if(state.migration>=90)y+=0.1;
+  if(state.wl){x+=0.1;y+=0.05;}if(state.gartner){x+=0.05;y+=0.1;}
+  if(state.latam){x+=0.1;y+=0.1;}if(state.growth==='ma')y+=0.1;
+  if(state.growth==='ambos'){x+=0.05;y+=0.15;}if(state.pricing==='modulo')y+=0.05;
+  return{x:Math.min(x,0.92),y:Math.min(y,0.92)};
+}
+function getGartnerLabel(x,y){
+  if(x>0.65&&y>0.65)return{label:'Leader',color:'#3A8F48',badge:'badge-green'};
+  if(x<0.45&&y>0.65)return{label:'Challenger',color:'#FFD657',badge:'badge-amber'};
+  if(x>0.45&&y>0.45)return{label:'Visionary',color:'#4CA9FF',badge:'badge-blue'};
+  if(x>0.35||y>0.35)return{label:'Niche Player',color:'#F8751A',badge:'badge-amber'};
+  return{label:'Fuera del cuadrante',color:'#7F9CB7',badge:'badge-gray'};
+}
+function project(){
+  const mig=state.migration/100,up=state.ticketUplift/100;
+  const baseTicket=state.pricing==='viaje'?0.140645:state.pricing==='modulo'?0.085:0.110;
+  const orgGrowth=[0,20,50,90,145,215];
+  const maBonus=(state.growth==='ma'||state.growth==='ambos')?50:0;
+  const wlB=state.wl?40:0,latB=state.latam?25:0;
+  const years=[2025,2026,2027,2028,2029,2030];
+  const clients=[],revenues=[];
+  years.forEach((_,i)=>{
+    let base=BASE_CLI;
+    for(let y=1;y<=i;y++){base=Math.round(base*0.92)+(orgGrowth[y]||0);if(y===2)base+=maBonus+wlB;if(y===3)base+=latB;}
+    clients.push(base);
+    revenues.push(+(base*baseTicket*(1+up*Math.min(i,3)/3)).toFixed(1));
+  });
+  return{years,clients,revenues};
+}
+function getPathLabel(){
+  if(state.modelo===2)return{text:'Advertencia: Fábrica de SFT no escala hacia Gartner',badge:'⚠ Antipatrón',badgeClass:'badge-red'};
+  if(state.clase===2&&state.modelo===1)return{text:'Suite Logística + SaaS Flexible → Camino más directo a Gartner Leader',badge:'Camino Óptimo',badgeClass:'badge-green'};
+  if(state.clase===1&&state.modelo===1)return{text:'RTTVP Extendida + SaaS Flexible → Camino B recomendado',badge:'Óptimo 2027',badgeClass:'badge-green'};
+  return{text:`${CLASES[state.clase]} + ${MODELOS[state.modelo]} → Camino en construcción`,badge:'Configurable',badgeClass:'badge-amber'};
+}
+function getStageData(proj){
+  const gPos=getGartnerPos(),gLbl=getGartnerLabel(gPos.x,gPos.y);
+  return{
+    s1:{name:CLASES[Math.max(0,state.clase-1)],gartner:proj.clients[1]>110&&state.gartner?'En radar Gartner':'Pre-Gartner',gartnerClass:proj.clients[1]>110&&state.gartner?'badge-blue':'badge-gray',cli:proj.clients[1],rev:proj.revenues[1].toFixed(1)+'M MXN',ebitda:'~54%',effort:'Medio'},
+    s2:{name:CLASES[Math.min(1,state.clase)],gartner:state.gartner?'Niche Player':'Pre-cuadrante',gartnerClass:state.gartner?'badge-blue':'badge-gray',cli:proj.clients[3],rev:proj.revenues[3].toFixed(1)+'M MXN',ebitda:'~58%',effort:'Bajo'},
+    s3:{name:CLASES[state.clase],gartner:gLbl.label,gartnerClass:gLbl.badge,cli:proj.clients[5],rev:proj.revenues[5].toFixed(1)+'M MXN',ebitda:state.clase===2?'~65%':'~60%',effort:'Muy bajo'}
+  };
+}
+const pricingData={
+  viaje:{title:'Por viaje / entrega — extensión del modelo actual',tiers:[{name:'Starter',price:'$30,000/mes',desc:'Base $15K + $30/viaje · hasta 500 viajes'},{name:'Growth',price:'$69,000/mes',desc:'Base $25K + $22/viaje · hasta 2,000 viajes'},{name:'Enterprise',price:'$115,000+/mes',desc:'Base $40K + $15/viaje · ilimitado'}]},
+  modulo:{title:'Por módulo + usuarios — SaaS puro (NRR >100%)',tiers:[{name:'RTTVP Core',price:'$12,000/mes',desc:'T&T, alertas, app móvil'},{name:'TMS + YMS',price:'$32,000/mes',desc:'Planeación, carta porte, patios'},{name:'BPO Stack',price:'$57,000/mes',desc:'WeTrack + Onsite + Shield'}]},
+  ambos:{title:'Híbrido — base modular + consumo por volumen',tiers:[{name:'Base Platform',price:'$25,000/mes',desc:'Acceso a módulos core'},{name:'+ Viajes',price:'$18/viaje',desc:'Facturación variable sobre la base'},{name:'+ Usuarios',price:'$650/usuario',desc:'Sobre el paquete de 10 incluidos'}]}
+};
+const growthNotes={organico:'20 clientes nuevos/año en 2026, escalando a 70/año en 2030. Fuente: referidos de 91 clientes actuales + inbound SaaS + BDR propio.',ma:'Adquisición en 2027 de competidor LatAm con ~50 clientes. Múltiplo: 3-4× revenue. Financiamiento: 60% deuda / 40% capital con EBITDA actual.',ambos:'Orgánico + M&A combinados. Camino más agresivo hacia Gartner. Requiere equipo de corp dev desde 2026.'};
+const pricingNotes={viaje:'Familiar para tus 91 clientes actuales. Ingresos variables, más difícil de valorar para Gartner.',modulo:'Revenue predecible. NRR >100% cuando clientes expanden módulos. Argumento clave para Gartner (8-12× revenue).',ambos:'Mayor flexibilidad comercial. Ticket promedio: ~$90-100K/mes por cliente activo.'};
+
+let revChart,cliChart,gartnerChartInst;
+function initCharts(){
+  const defOpts={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}};
+  revChart=new Chart(document.getElementById('revChart'),{type:'line',data:{labels:[],datasets:[{data:[],borderColor:'#F8751A',backgroundColor:'rgba(248,117,26,0.1)',fill:true,tension:0.4,pointRadius:4,pointBackgroundColor:'#F8751A'}]},options:{...defOpts,scales:{x:{ticks:{color:'#7F9CB7',font:{size:10}},grid:{color:'rgba(255,255,255,0.05)'}},y:{ticks:{color:'#7F9CB7',font:{size:10},callback:v=>'$'+v+'M'},grid:{color:'rgba(255,255,255,0.05)'}}}}});
+  cliChart=new Chart(document.getElementById('cliChart'),{type:'bar',data:{labels:[],datasets:[{data:[],backgroundColor:'rgba(248,117,26,0.7)',label:'Clientes IRON→ATOM',borderRadius:4},{data:[],backgroundColor:'rgba(58,143,72,0.7)',label:'Nuevos orgánicos',borderRadius:4},{data:[],backgroundColor:'rgba(76,169,255,0.6)',label:'M&A / White Label',borderRadius:4}]},options:{...defOpts,scales:{x:{stacked:true,ticks:{color:'#7F9CB7',font:{size:10}},grid:{color:'rgba(255,255,255,0.05)'}},y:{stacked:true,ticks:{color:'#7F9CB7',font:{size:10}},grid:{color:'rgba(255,255,255,0.05)'}}},plugins:{legend:{display:true,labels:{color:'#B2C4D4',font:{size:9},boxWidth:10,padding:8}}}}});
+  gartnerChartInst=new Chart(document.getElementById('gartnerChart'),{type:'scatter',data:{datasets:[{data:[],pointRadius:10,backgroundColor:'#F98433',label:'RC Hoy'},{data:[],pointRadius:16,backgroundColor:'#4CA9FF',label:'RC 2030',pointStyle:'rectRot'},{data:[{x:0.15,y:0.75,label:'Project44'},{x:0.72,y:0.88,label:'Oracle'},{x:0.68,y:0.72,label:'SAP TM'},{x:0.55,y:0.6,label:'FourKites'},{x:0.42,y:0.55,label:'Transplace'}],pointRadius:6,backgroundColor:'rgba(127,156,183,0.5)',label:'Competidores'}]},options:{responsive:true,maintainAspectRatio:true,aspectRatio:1,scales:{x:{min:0,max:1,title:{display:true,text:'Completeness of Vision →',color:'#7F9CB7',font:{size:9}},ticks:{display:false},grid:{color:'rgba(255,255,255,0.06)'}},y:{min:0,max:1,title:{display:true,text:'↑ Ability to Execute',color:'#7F9CB7',font:{size:9}},ticks:{display:false},grid:{color:'rgba(255,255,255,0.06)'}}},plugins:{legend:{display:true,labels:{color:'#B2C4D4',font:{size:9},boxWidth:8}},tooltip:{callbacks:{label:ctx=>ctx.raw.label||ctx.dataset.label}}}}});
+  Chart.register({id:'qLines',afterDraw(chart){if(chart.canvas.id!=='gartnerChart')return;const{ctx,chartArea:{left,right,top,bottom}}=chart;const mx=(left+right)/2,my=(top+bottom)/2;ctx.save();ctx.strokeStyle='rgba(178,196,212,0.15)';ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(mx,top);ctx.lineTo(mx,bottom);ctx.stroke();ctx.beginPath();ctx.moveTo(left,my);ctx.lineTo(right,my);ctx.stroke();ctx.setLineDash([]);ctx.font='8px sans-serif';ctx.fillStyle='rgba(127,156,183,0.7)';ctx.fillText('Challengers',left+4,my-6);ctx.fillText('Leaders',mx+4,top+12);ctx.fillText('Niche Players',left+4,bottom-4);ctx.fillText('Visionaries',mx+4,bottom-4);ctx.restore();}});
+}
+function update(){
+  state.migration=+document.getElementById('sl-migration').value;
+  state.ticketUplift=+document.getElementById('sl-ticket').value;
+  state.wl=document.getElementById('tog-wl').checked;
+  state.gartner=document.getElementById('tog-gartner').checked;
+  state.latam=document.getElementById('tog-latam').checked;
+  document.getElementById('val-migration').textContent=state.migration+'%';
+  document.getElementById('val-ticket').textContent='+'+state.ticketUplift+'%';
+  const proj=project(),stages=getStageData(proj);
+  const gPos=getGartnerPos(),gLbl=getGartnerLabel(gPos.x,gPos.y);
+  const path=getPathLabel(),rev30=proj.revenues[5],cli30=proj.clients[5];
+  document.getElementById('kpi-rev30').textContent='$'+rev30.toFixed(1)+'M';
+  document.getElementById('kpi-rev30-sub').textContent='MXN / mes · ×'+(rev30/BASE_REV).toFixed(1)+' vs hoy';
+  document.getElementById('kpi-cli30').textContent=cli30;
+  document.getElementById('kpi-cli30-sub').textContent='+'+(cli30-BASE_CLI)+' vs hoy · '+(state.growth==='ma'||state.growth==='ambos'?'Incluye M&A':'Orgánico');
+  document.getElementById('kpi-gartner').textContent=gLbl.label;
+  document.getElementById('path-text').innerHTML='Camino: <strong>'+path.text+'</strong>';
+  const pb=document.getElementById('path-badge');pb.textContent=path.badge;pb.className='path-badge '+path.badgeClass;
+  function setStage(n,d){document.getElementById('s'+n+'-name').textContent=d.name;document.getElementById('s'+n+'-class').textContent=d.name;const gel=document.getElementById('s'+n+'-gartner');gel.textContent=d.gartner;gel.className='stage-gartner '+d.gartnerClass;document.getElementById('s'+n+'-cli').textContent=d.cli;document.getElementById('s'+n+'-rev').textContent=d.rev;document.getElementById('s'+n+'-ebitda').textContent=d.ebitda;document.getElementById('s'+n+'-effort').textContent=d.effort;}
+  setStage(1,stages.s1);setStage(2,stages.s2);setStage(3,stages.s3);
+  document.getElementById('saving-text').textContent='+$'+Math.round(state.migration/100*ATOM_MIGRABLES*162).toLocaleString()+' MXN/mes liberados';
+  document.getElementById('warn-migration').style.display=state.migration<30?'block':'none';
+  const labels=proj.years.map(String);
+  revChart.data.labels=labels;revChart.data.datasets[0].data=proj.revenues;revChart.update();
+  const orgGrowth=[0,20,50,90,145,215],maBonus=(state.growth==='ma'||state.growth==='ambos')?50:0;
+  const wlB=state.wl?40:0,latB=state.latam?25:0;
+  const migrated=Math.round(ATOM_MIGRABLES*state.migration/100),baseN=BASE_CLI-ATOM_MIGRABLES;
+  cliChart.data.labels=labels;
+  cliChart.data.datasets[0].data=proj.years.map(()=>migrated+baseN);
+  cliChart.data.datasets[1].data=proj.years.map((_,i)=>orgGrowth[i]||0);
+  cliChart.data.datasets[2].data=proj.years.map((_,i)=>(i>=2?maBonus:0)+(i>=2?wlB:0)+(i>=3?latB:0));
+  cliChart.update();
+  gartnerChartInst.data.datasets[0].data=[{x:0.18,y:0.18}];
+  gartnerChartInst.data.datasets[1].data=[{x:parseFloat(gPos.x.toFixed(3)),y:parseFloat(gPos.y.toFixed(3))}];
+  gartnerChartInst.data.datasets[1].backgroundColor=gLbl.color;
+  gartnerChartInst.data.datasets[1].borderColor=gLbl.color;
+  document.getElementById('gartner-note').textContent='RC Hoy → Meta 2030: '+gLbl.label+' (visión='+gPos.x.toFixed(2)+' · ejecución='+gPos.y.toFixed(2)+')';
+  gartnerChartInst.update('active');
+  const pd=pricingData[state.pricing];
+  document.getElementById('pricing-title').textContent=pd.title;
+  document.getElementById('pricing-tiers').innerHTML=pd.tiers.map(t=>`<div class="tier-row"><div><div class="tier-name">${t.name}</div><div class="tier-desc">${t.desc}</div></div><div class="tier-price">${t.price}</div></div>`).join('');
+  document.getElementById('pricing-note').textContent=pricingNotes[state.pricing];
+}
+function selectCell(el){
+  if(el.classList.contains('blocked'))return;
+  document.querySelectorAll('.matrix-cell').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');state.clase=+el.dataset.clase;state.modelo=+el.dataset.modelo;update();
+}
+function setPricing(v){state.pricing=v;['viaje','modulo','ambos'].forEach(k=>document.getElementById('btn-'+k).classList.toggle('active',k===v));update();}
+function setGrowth(v){
+  state.growth=v;
+  ['org','ma','both'].forEach(k=>{const b=document.getElementById('btn-'+k);if(b)b.classList.remove('active');});
+  document.getElementById('btn-'+{organico:'org',ma:'ma',ambos:'both'}[v]).classList.add('active');
+  document.getElementById('growth-note').textContent=growthNotes[v];update();
+}
+window.addEventListener('load',()=>setTimeout(()=>{initCharts();setPricing('modulo');setGrowth('organico');update();},300));
+</script>
+</body>
+</html>
